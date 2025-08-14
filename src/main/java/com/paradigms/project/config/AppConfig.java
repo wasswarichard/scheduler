@@ -7,6 +7,8 @@ import com.paradigms.project.validation.PrologValidator;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.web.servlet.config.annotation.CorsRegistry;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import java.time.Duration;
 import java.util.Arrays;
@@ -25,6 +27,26 @@ public class AppConfig {
     @Bean
     public CommandRunner commandRunner() {
         return new DefaultCommandRunner();
+    }
+
+    /**
+     * Global CORS configuration to allow the frontend (localhost:3000) to access API endpoints.
+     */
+    @Bean
+    public WebMvcConfigurer corsConfigurer(
+            @Value("${app.cors.allowed-origin:http://localhost:3000}") String allowedOrigin
+    ) {
+        return new WebMvcConfigurer() {
+            @Override
+            public void addCorsMappings(CorsRegistry registry) {
+                registry.addMapping("/api/**")
+                        .allowedOrigins(allowedOrigin)
+                        .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH")
+                        .allowedHeaders("*")
+                        .allowCredentials(true)
+                        .maxAge(3600);
+            }
+        };
     }
 
     /**

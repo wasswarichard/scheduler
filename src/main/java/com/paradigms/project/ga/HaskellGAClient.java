@@ -23,7 +23,7 @@ public class HaskellGAClient {
     public HaskellGAClient(CommandRunner runner, List<String> command, Duration timeout) {
         this.runner = Objects.requireNonNull(runner);
         this.command = List.copyOf(command);
-        this.timeout = timeout == null ? Duration.ofSeconds(10) : timeout;
+        this.timeout = timeout == null ? Duration.ofSeconds(100) : timeout;
     }
 
     /**
@@ -33,6 +33,7 @@ public class HaskellGAClient {
     public Schedule generate(SchedulingProblem problem) {
         String input = JsonUtil.toJson(problem);
         CommandResult result;
+        System.out.println("Invoking Haskell GA with command: " + String.join(" ", command));
         try {
             result = runner.run(command, input, timeout);
         } catch (Exception e) {
